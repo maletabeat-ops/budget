@@ -565,8 +565,8 @@ textarea.input{min-height:80px;font-family:var(--f-mono);font-size:12px}
       </header>
       <div class="demo" id="demo" hidden>
         <span class="tag">Пример</span>
-        <p>Показаны примерные цифры, чтобы было видно, как всё работает. Добавьте первую свою запись, и пример исчезнет.</p>
-        <button class="btn primary" id="demo-add">Добавить первую запись</button>
+        <p><b>Это не ваши цифры, а пример.</b> Чтобы загрузить свои данные, подключите синхронизацию: ключ GitHub и пароль данных.</p>
+        <button class="btn primary" id="demo-sync">Подключить мои данные</button>
       </div>
       <div id="view"></div>
     </div>
@@ -2005,6 +2005,7 @@ function renderSettings() {
     ? (state.mode === "error" ? store.err + "." : "Синхронизация включена: данные зашифрованы и хранятся в вашем GitHub. Последняя: " + (store.lastSync ? new Date(store.lastSync).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "—") + ".")
     : "Сейчас данные хранятся только на этом устройстве.";
 }
+$("#demo-sync").addEventListener("click", () => openSettings());
 const openSettings = () => { document.querySelectorAll(".scrim.open").forEach(closeM); renderSettings(); openM("#m-set"); };
 $("#side-set").addEventListener("click", openSettings);
 $("#s-gh-connect").addEventListener("click", async () => {
@@ -2072,7 +2073,7 @@ const newEntry = (type = "expense") => {
   if (state.view === "trips" && state.tripOpen && !state.demo) openEntry(null, { type: "expense", trip: state.tripOpen, category: "Путешествия" });
   else openEntry(null, { type: state.view === "income" ? "income" : type });
 };
-["#side-add", "#head-add", "#demo-add"].forEach(s => $(s).addEventListener("click", () => newEntry()));
+["#side-add", "#head-add"].forEach(s => $(s).addEventListener("click", () => newEntry()));
 const exampleMsg = () => toast("Это пример. Добавьте свою запись — пример исчезнет");
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { if (g.dataset.go !== "journal") state.month = null; go(g.dataset.go); return; }
