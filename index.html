@@ -667,12 +667,9 @@ textarea.input{min-height:80px;font-family:var(--f-mono);font-size:12px}
     <div class="field"><span class="flabel">Синхронизация телефон ↔ компьютер</span>
       <p class="note" id="s-sync-note"></p>
       <div id="s-gh-off">
-        <p class="note">Вставьте <b>код подключения</b> (его можно скопировать на уже подключённом устройстве) или ключ GitHub и пароль данных.</p>
-        <input class="input" id="s-gh-code" placeholder="Код подключения" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Или ключ и пароль отдельно</summary>
-          <input class="input" id="s-gh-token" placeholder="Ключ GitHub (github_pat_…)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px">
-          <input class="input" id="s-gh-pass" placeholder="Пароль данных" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px">
-        </details>
+        <p class="note">1) Вставьте <b>ключ GitHub</b> (начинается с github_pat_) или код подключения с другого устройства. 2) Введите <b>пароль данных</b>.</p>
+        <input class="input" id="s-gh-code" placeholder="Ключ GitHub или код подключения" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input class="input" id="s-gh-pass" placeholder="Пароль данных" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:8px">
         <div class="actions"><button type="button" class="btn primary" id="s-gh-connect">Подключить</button></div>
         <p class="err" id="s-gh-err"></p>
       </div>
@@ -2010,12 +2007,15 @@ const openSettings = () => { document.querySelectorAll(".scrim.open").forEach(cl
 $("#side-set").addEventListener("click", openSettings);
 $("#s-gh-connect").addEventListener("click", async () => {
   const err = $("#s-gh-err"), btn = $("#s-gh-connect"); err.textContent = "";
-  let cfg = null; const code = $("#s-gh-code").value.trim();
-  try {
-    if (code) cfg = JSON.parse(decodeURIComponent(escape(atob(code))));
-    else if ($("#s-gh-token").value.trim() && $("#s-gh-pass").value) cfg = { ...GH_DEFAULT, token: $("#s-gh-token").value.trim(), pass: $("#s-gh-pass").value };
-  } catch (e) { err.textContent = "Код подключения не распознан — скопируйте его целиком."; return; }
-  if (!cfg || !cfg.token || !cfg.pass) { err.textContent = "Вставьте код подключения или ключ и пароль."; return; }
+  let cfg = null; const code = $("#s-gh-code").value.replace(/\s/g, ""), pass = $("#s-gh-pass").value.trim();
+  if (/^(github_pat_|ghp_)/.test(code)) {
+    if (!pass) { err.textContent = "Введите пароль данных во второе поле."; $("#s-gh-pass").focus(); return; }
+    cfg = { token: code, pass };
+  } else {
+    try { cfg = JSON.parse(decodeURIComponent(escape(atob(code)))); } catch (e) { err.textContent = "Не распознано. Вставьте ключ GitHub (github_pat_…) целиком или код подключения."; return; }
+    if (pass) cfg.pass = pass;
+  }
+  if (!cfg || !cfg.token || !cfg.pass) { err.textContent = "Вставьте ключ и пароль данных."; return; }
   cfg = { ...GH_DEFAULT, ...cfg };
   btn.disabled = true; btn.textContent = "Подключаю…";
   try { await store.connect(cfg); toast("Синхронизация включена"); renderSettings(); }
